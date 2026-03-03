@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Französisch Vokabeltrainer (Klasse 5) – mit Vorlesen</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#111a2e;
+      --text:#eaf0ff;
+      --muted:#b7c2e0;
+      --ok:#2bd576;
+      --bad:#ff5c7a;
+      --accent:#7aa8ff;
+      --border:rgba(255,255,255,.12);
+      --shadow: 0 14px 38px rgba(0,0,0,.35);
+      --radius:16px;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: radial-gradient(1200px 600px at 20% 10%, rgba(122,168,255,.25), transparent 60%),
+                  radial-gradient(900px 500px at 90% 20%, rgba(43,213,118,.18), transparent 55%),
+                  var(--bg);
+      color:var(--text);
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:20px;
+    }
+    .wrap{ width:min(880px, 100%); display:grid; gap:14px; }
+    header{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; }
+    .title{ display:grid; gap:4px; }
+    h1{ margin:0; font-size: clamp(20px, 3vw, 28px); letter-spacing:.2px; }
+    .subtitle{ margin:0; color:var(--muted); font-size:14px; line-height:1.35; }
+    .stats{ display:flex; gap:10px; flex-wrap:wrap; justify-content:flex-end; align-items:center; }
+    .pill{
+      background: rgba(255,255,255,.06);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 8px 10px;
+      font-size: 13px;
+      color: var(--text);
+      display:flex;
+      gap:8px;
+      align-items:center;
+      white-space:nowrap;
+    }
+    .pill b{font-weight:700}
+    main{
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(255,255,255,.03));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+      display:grid;
+      gap:14px;
+    }
+    .card{
+      background: rgba(0,0,0,.18);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display:grid;
+      gap:10px;
+    }
+    .label{ color: var(--muted); font-size: 13px; }
+    .prompt{ display:flex; align-items:flex-start; justify-content:space-between; gap:14px; flex-wrap:wrap; }
+    .word{ font-size: clamp(24px, 4vw, 34px); font-weight: 800; letter-spacing:.2px; margin:0; line-height:1.15; }
+    .hint{ color: var(--muted); font-size: 13px; line-height: 1.35; margin:0; max-width: 50ch; }
+    .row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    input[type="text"]{
+      flex:1 1 280px;
+      padding: 12px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      font-size: 16px;
+      outline:none;
+    }
+    input[type="text"]:focus{
+      border-color: rgba(122,168,255,.65);
+      box-shadow: 0 0 0 4px rgba(122,168,255,.15);
+    }
+    button{
+      appearance:none;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.08);
+      color: var(--text);
+      padding: 11px 12px;
+      border-radius: 12px;
+      font-weight: 700;
+      cursor:pointer;
+      transition: transform .05s ease, background .15s ease, border-color .15s ease;
+      user-select:none;
+    }
+    button:hover{ background: rgba(255,255,255,.12); }
+    button:active{ transform: translateY(1px); }
+    button.primary{ background: rgba(122,168,255,.18); border-color: rgba(122,168,255,.45); }
+    button.primary:hover{ background: rgba(122,168,255,.24); }
+    button:disabled{ opacity:.55; cursor:not-allowed; }
+
+    .feedback{
+      display:grid;
+      gap:6px;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(255,255,255,.05);
+    }
+    .feedback.hidden{ display:none; }
+    .result{ font-weight: 900; letter-spacing:.2px; margin:0; }
+    .result.ok{ color: var(--ok); }
+    .result.bad{ color: var(--bad); }
+    .explain{ margin:0; color: var(--muted); font-size: 14px; line-height:1.35; }
+    .tiny{ color: var(--muted); font-size: 12px; line-height:1.35; }
+    .footer{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      flex-wrap:wrap;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .kbd{
+      border:1px solid var(--border);
+      padding:2px 6px;
+      border-radius:8px;
+      background: rgba(0,0,0,.2);
+      color: var(--text);
+      font-weight:700;
+      font-size: 12px;
+    }
+    .speakRow{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:space-between;
+      margin-top:2px;
+    }
+    .toggle{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .toggle input{ transform: translateY(1px); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="title">
+        <h1>Vokabeltrainer Französisch (Klasse 5)</h1>
+        <p class="subtitle">
+          Tippe die französische Übersetzung ein. Du bekommst sofort Feedback. Falsche Aufgaben kommen später wieder.
+        </p>
+      </div>
+      <div class="stats" aria-label="Punktestand">
+        <div class="pill" title="Richtige Antworten">✅ <b id="scoreCorrect">0</b> richtig</div>
+        <div class="pill" title="Versuche insgesamt">🧮 <b id="scoreTotal">0</b> Versuche</div>
+        <div class="pill" title="Aktuelle Serie">🔥 <b id="streak">0</b> Serie</div>
+      </div>
+    </header>
+
+    <main>
+      <div class="card" role="group" aria-labelledby="taskLabel">
+        <div class="label" id="taskLabel">Deutsches Wort / Wendung</div>
+        <div class="prompt">
+          <p class="word" id="deWord">…</p>
+          <p class="hint" id="hint">
+            Tipp: Achte auf Artikel (le/la/un/une) und Akzente (é, è, ê, ç).
+          </p>
+        </div>
+
+        <div class="speakRow">
+          <div class="toggle">
+            <label><input type="checkbox" id="autoSpeak" checked /> Französisch automatisch vorlesen</label>
+            <span class="tiny" id="ttsStatus"></span>
+          </div>
+          <div class="row" style="margin:0">
+            <button id="speakBtn" title="Lösung vorlesen">🔊 Vorlesen</button>
+          </div>
+        </div>
+
+        <div class="row">
+          <label class="label" for="answerInput" style="min-width: 120px;">Deine Antwort</label>
+          <input id="answerInput" type="text" inputmode="text" autocomplete="off" spellcheck="false"
+                 placeholder="Französisch eingeben …" aria-describedby="helpLine" />
+          <button class="primary" id="checkBtn">Prüfen</button>
+          <button id="newBtn" title="Neue Aufgabe laden">Neue Aufgabe</button>
+        </div>
+
+        <div class="tiny" id="helpLine">
+          Tipp: Drücke <span class="kbd">Enter</span> zum Prüfen. Nach Feedback lädt <span class="kbd">Enter</span> die nächste Aufgabe.
+        </div>
+      </div>
+
+      <div class="feedback hidden" id="feedbackBox" aria-live="polite">
+        <p class="result" id="resultText">…</p>
+        <p class="explain" id="explainText">…</p>
+        <p class="tiny" id="extraText">…</p>
+      </div>
+
+      <div class="footer">
+        <div>Arbeitsweise: Falsch = Aufgabe wird wiederholt.</div>
+        <div id="remainingInfo">Noch <b>0</b> Aufgaben in der Runde.</div>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    "use strict";
+
+    const VOCAB = [
+      { de: "Hallo", fr: ["bonjour", "salut"] },
+      { de: "Tschüss", fr: ["au revoir", "salut"] },
+      { de: "Bitte (höflich)", fr: ["s'il vous plaît", "svp", "s il vous plait"] },
+      { de: "Danke", fr: ["merci"] },
+      { de: "Entschuldigung", fr: ["pardon", "excusez-moi", "excuse moi"] },
+      { de: "Ja", fr: ["oui"] },
+      { de: "Nein", fr: ["non"] },
+      { de: "Wie heißt du?", fr: ["comment tu t'appelles", "comment tu t appelles"] },
+      { de: "Ich heiße …", fr: ["je m'appelle", "je m appelle"] },
+      { de: "Wie geht’s?", fr: ["ça va", "ca va"] },
+      { de: "Es geht mir gut.", fr: ["ça va bien", "ca va bien", "je vais bien"] },
+      { de: "Ich verstehe nicht.", fr: ["je ne comprends pas"] },
+      { de: "Bitte wiederholen.", fr: ["répétez, s'il vous plaît", "repetez, s'il vous plait", "répétez s'il vous plaît", "repetez s il vous plait"] },
+      { de: "die Schule", fr: ["l'école", "l ecole", "ecole"] },
+      { de: "der Lehrer", fr: ["le professeur", "le prof", "professeur"] },
+      { de: "die Lehrerin", fr: ["la professeure", "la professeur", "professeure"] },
+      { de: "der Schüler", fr: ["l'élève", "l eleve", "eleve"] },
+      { de: "das Buch", fr: ["le livre"] },
+      { de: "der Stift", fr: ["le stylo"] },
+      { de: "die Tasche", fr: ["le sac"] },
+      { de: "die Katze", fr: ["le chat"] },
+      { de: "der Hund", fr: ["le chien"] },
+      { de: "das Haus", fr: ["la maison"] },
+      { de: "die Familie", fr: ["la famille"] },
+      { de: "ein Junge", fr: ["un garçon", "un garcon"] },
+      { de: "ein Mädchen", fr: ["une fille"] },
+      { de: "eins", fr: ["un"] },
+      { de: "zwei", fr: ["deux"] },
+      { de: "drei", fr: ["trois"] },
+      { de: "rot", fr: ["rouge"] },
+      { de: "blau", fr: ["bleu"] },
+      { de: "grün", fr: ["vert"] }
+    ];
+
+    // DOM
+    const deWordEl = document.getElementById("deWord");
+    const inputEl = document.getElementById("answerInput");
+    const checkBtn = document.getElementById("checkBtn");
+    const newBtn = document.getElementById("newBtn");
+    const feedbackBox = document.getElementById("feedbackBox");
+    const resultText = document.getElementById("resultText");
+    const explainText = document.getElementById("explainText");
+    const extraText = document.getElementById("extraText");
+    const scoreCorrectEl = document.getElementById("scoreCorrect");
+    const scoreTotalEl = document.getElementById("scoreTotal");
+    const streakEl = document.getElementById("streak");
+    const remainingInfo = document.getElementById("remainingInfo");
+
+    // TTS UI
+    const speakBtn = document.getElementById("speakBtn");
+    const autoSpeakCb = document.getElementById("autoSpeak");
+    const ttsStatus = document.getElementById("ttsStatus");
+
+    // State
+    let pool = [];
+    let current = null;
+    let locked = false;
+    let correct = 0, total = 0, streak = 0;
+
+    function shuffle(arr){
+      for (let i = arr.length - 1; i > 0; i--){
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function normalize(str){
+      const s = (str ?? "")
+        .toLowerCase()
+        .trim()
+        .replace(/[’‘´`]/g, "'")
+        .replace(/\s+/g, " ");
+      return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+    }
+
+    function getSolutions(item){
+      const display = item.fr;
+      const norm = item.fr.map(x => normalize(x));
+      return { display, norm };
+    }
+
+    function updateStats(){
+      scoreCorrectEl.textContent = String(correct);
+      scoreTotalEl.textContent = String(total);
+      streakEl.textContent = String(streak);
+      const remaining = pool.length + (current ? 1 : 0);
+      remainingInfo.innerHTML = `Noch <b>${remaining}</b> Aufgaben in der Runde.`;
+    }
+
+    function hideFeedback(){
+      feedbackBox.classList.add("hidden");
+    }
+
+    function showFeedback(isCorrect, item, typed){
+      const { display } = getSolutions(item);
+      feedbackBox.classList.remove("hidden");
+
+      if (isCorrect){
+        resultText.textContent = "Richtig ✅";
+        resultText.className = "result ok";
+        explainText.textContent = `Deutsch: „${item.de}“ → Französisch: ${display.map(s => `„${s}“`).join(" oder ")}`;
+        extraText.textContent = "Super! Klicke auf „Neue Aufgabe“ (oder drücke Enter).";
+      } else {
+        resultText.textContent = "Leider falsch ❌";
+        resultText.className = "result bad";
+        const typedSafe = (typed || "").trim() ? `Deine Eingabe: „${typed.trim()}“. ` : "";
+        explainText.textContent = `${typedSafe}Richtig wäre: ${display.map(s => `„${s}“`).join(" oder ")}.`;
+        extraText.textContent = "Diese Aufgabe kommt später noch einmal.";
+      }
+    }
+
+    // ---------- Text-to-Speech (Web Speech API) ----------
+    let ttsReady = false;
+
+    function canTTS(){
+      return typeof window.speechSynthesis !== "undefined" && typeof window.SpeechSynthesisUtterance !== "undefined";
+    }
+
+    function pickFrenchVoice(){
+      const voices = window.speechSynthesis.getVoices() || [];
+      // bevorzugt fr-FR, sonst irgendeine französische Stimme
+      return (
+        voices.find(v => (v.lang || "").toLowerCase().startsWith("fr-fr")) ||
+        voices.find(v => (v.lang || "").toLowerCase().startsWith("fr")) ||
+        null
+      );
+    }
+
+    function speakFrench(text){
+      if (!canTTS()){
+        ttsStatus.textContent = "Vorlesen nicht verfügbar.";
+        return;
+      }
+      // Stoppe ggf. laufende Ausgabe
+      try { window.speechSynthesis.cancel(); } catch (_) {}
+
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = "fr-FR";
+      const v = pickFrenchVoice();
+      if (v) u.voice = v;
+
+      // etwas langsamer für Klasse 5
+      u.rate = 0.95;
+      u.pitch = 1.0;
+      u.volume = 1.0;
+
+      window.speechSynthesis.speak(u);
+    }
+
+    function initTTS(){
+      if (!canTTS()){
+        ttsStatus.textContent = "Vorlesen nicht verfügbar.";
+        speakBtn.disabled = true;
+        autoSpeakCb.disabled = true;
+        return;
+      }
+
+      // Manche Browser laden Stimmen asynchron
+      const tryLoad = () => {
+        const voices = window.speechSynthesis.getVoices();
+        if (voices && voices.length){
+          ttsReady = true;
+          const v = pickFrenchVoice();
+          ttsStatus.textContent = v ? `Stimme: ${v.name}` : "Stimme: (Standard)";
+        } else {
+          ttsStatus.textContent = "Stimmen werden geladen …";
+        }
+      };
+
+      tryLoad();
+      window.speechSynthesis.onvoiceschanged = () => {
+        tryLoad();
+      };
+    }
+
+    function speakCurrentSolution(){
+      if (!current) return;
+      const { display } = getSolutions(current);
+      // Nimm die "beste" Lösung: erste Variante
+      // Für TTS: kurze Zusatzformen wie "svp" filtern
+      const best = display.find(s => s.length > 2) || display[0];
+      speakFrench(best);
+    }
+    // ----------------------------------------------------
+
+    function nextTask(){
+      locked = false;
+      hideFeedback();
+      inputEl.value = "";
+      inputEl.focus();
+
+      if (pool.length === 0){
+        pool = shuffle(VOCAB.map(v => ({...v})));
+      }
+      current = pool.shift();
+      deWordEl.textContent = current.de;
+
+      updateStats();
+
+      // Automatisch vorlesen
+      if (autoSpeakCb.checked){
+        // kleiner Timeout, damit iFrames/Browser-Eventloop stabil ist
+        setTimeout(() => speakCurrentSolution(), 100);
+      }
+    }
+
+    function checkAnswer(){
+      if (!current || locked) return;
+
+      const typed = inputEl.value;
+      const typedNorm = normalize(typed);
+
+      if (!typedNorm){
+        feedbackBox.classList.remove("hidden");
+        resultText.textContent = "Bitte etwas eingeben ✍️";
+        resultText.className = "result";
+        explainText.textContent = "Tippe eine französische Übersetzung ins Feld und drücke dann „Prüfen“.";
+        extraText.textContent = "";
+        inputEl.focus();
+        return;
+      }
+
+      const { norm } = getSolutions(current);
+      const ok = norm.includes(typedNorm);
+
+      total += 1;
+
+      if (ok){
+        correct += 1;
+        streak += 1;
+        locked = true;
+        showFeedback(true, current, typed);
+      } else {
+        streak = 0;
+        pool.push(current); // Wiederholen
+        locked = true;
+        showFeedback(false, current, typed);
+
+        // Bei falscher Antwort: Lösung vorlesen (optional, hier immer)
+        setTimeout(() => speakCurrentSolution(), 200);
+      }
+
+      updateStats();
+    }
+
+    // Events
+    checkBtn.addEventListener("click", checkAnswer);
+    newBtn.addEventListener("click", nextTask);
+
+    speakBtn.addEventListener("click", () => {
+      // In vielen LMS/iFrames funktioniert TTS am zuverlässigsten nach Nutzeraktion (Click).
+      speakCurrentSolution();
+    });
+
+    inputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter"){
+        e.preventDefault();
+        if (!locked) checkAnswer();
+        else nextTask();
+      }
+      if (e.key === "Escape"){
+        inputEl.value = "";
+        inputEl.focus();
+      }
+    });
+
+    // Start
+    initTTS();
+    pool = shuffle(VOCAB.map(v => ({...v})));
+    updateStats();
+    nextTask();
+  </script>
+</body>
+</html>
